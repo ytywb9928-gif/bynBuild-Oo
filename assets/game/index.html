@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>AHMED CITY</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,Arial,sans-serif;color:#fff;touch-action:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#look{position:fixed;inset:0;z-index:1}
+.hide{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud button{pointer-events:auto}
+#top{position:absolute;top:10px;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;text-shadow:0 1px 3px #000}
+#money{font-size:20px;color:#7CFC8A}
+.bar{width:150px;height:8px;background:#0008;border-radius:4px;margin:3px auto;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#ff4d4d}
+.bar.v i{background:#4db8ff}
+#mis{position:absolute;top:72px;left:50%;transform:translateX(-50%);max-width:46%;text-align:center;font-size:13px;background:#0007;padding:5px 10px;border-radius:8px}
+#mm{position:absolute;left:10px;top:10px;width:120px;height:120px;border-radius:50%;border:3px solid #fff8;background:#000}
+#gps{position:absolute;left:138px;top:20px;text-align:center;font-size:12px;text-shadow:0 1px 3px #000}
+#arr{display:block;font-size:26px;color:#ffd84a;transition:transform .1s}
+#spd{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:800;text-shadow:0 1px 3px #000}
+#toast{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:#000b;padding:8px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .3s;text-align:center;max-width:70%}
+#toast.on{opacity:1}
+#toast.big{font-size:34px;font-weight:900;color:#ff4d4d;bottom:40%}
+#joy{position:absolute;width:120px;height:120px;border-radius:50%;background:#fff2;border:2px solid #fff6;display:none}
+#joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffa}
+.rb{position:absolute;width:56px;height:56px;border-radius:50%;border:2px solid #fff8;background:#0006;color:#fff;font-size:22px}
+.rb.big{width:76px;height:76px;font-size:30px}
+.rb:active{background:#fff5}
+.buy{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;border:2px solid #ffd84a;background:#000c;color:#ffd84a;font-size:16px;font-weight:700}
+#menu{position:fixed;inset:0;z-index:10;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scr{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#000a,#0a1530cc);gap:10px;overflow:auto;padding:12px}
+.scr.on{display:flex}
+#s-splash{background:#050b1a}
+.logo{font-size:clamp(34px,10vh,72px);font-weight:900;letter-spacing:4px;line-height:.95;text-align:center;background:linear-gradient(180deg,#fff,#ffc83d 55%,#ff7a2e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px #000)}
+.logo.s{font-size:clamp(26px,8vh,52px)}
+.sub{letter-spacing:10px;font-size:14px;color:#9bb8ff}
+.sky{width:min(80%,420px);height:46px}
+.btn{min-width:230px;padding:11px 18px;border-radius:10px;border:2px solid #ffffff55;background:#1b2c55cc;color:#fff;font-size:17px;font-weight:700}
+.btn:active{background:#ffc83d;color:#000}
+.btn:disabled{opacity:.4}
+.btn.sel{border-color:#ffc83d;background:#4a3b10cc}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.row .btn{min-width:90px;padding:9px 12px;font-size:15px}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff6}
+.sw.sel{border-color:#fff}
+h2{margin:4px;font-size:22px}
+p.d{max-width:560px;text-align:center;line-height:1.5;margin:4px}
+#shopList{display:flex;flex-direction:column;gap:8px;align-items:center}
+</style></head><body>
+<canvas id="gl"></canvas>
+<div id="look"></div>
+<div id="hud" class="hide">
+ <div id="top"><b id="money"></b><div class="bar"><i id="hp"></i></div><div class="bar v" id="vbar"><i id="vhp"></i></div></div>
+ <div id="mis"></div>
+ <canvas id="mm" width="120" height="120"></canvas>
+ <div id="gps"><b id="arr">▲</b><span id="dst"></span></div>
+ <div id="spd"></div><div id="toast"></div>
+ <div id="joy"><i></i></div>
+ <button id="bPause" class="rb" style="right:14px;top:14px">⏸</button>
+ <button id="bCam" class="rb" style="right:80px;top:14px">🎥</button>
+ <button id="bAct" class="rb big" style="right:18px;bottom:18px">🚗</button>
+ <button id="bRun" class="rb" style="right:108px;bottom:18px">⚡</button>
+ <button id="bGas" class="rb big hide" style="right:18px;bottom:104px">▲</button>
+ <button id="bBrk" class="rb big hide" style="right:108px;bottom:104px">▼</button>
+ <button id="bBuy" class="buy hide"></button>
+</div>
+<div id="menu">
+ <div class="scr on" id="s-splash"><div class="logo">AHMED<br>CITY</div><div class="sub">OPEN WORLD</div></div>
+ <div class="scr" id="s-main">
+  <div class="logo">AHMED<br>CITY</div><div class="sub">OPEN WORLD</div>
+  <svg class="sky" viewBox="0 0 420 46"><g fill="#cfe0ff"><rect x="10" y="22" width="30" height="24"/><rect x="44" y="8" width="34" height="38"/><rect x="82" y="16" width="26" height="30"/><rect x="112" y="0" width="38" height="46" fill="#fff"/><rect x="154" y="14" width="30" height="32"/><rect x="188" y="24" width="34" height="22"/><rect x="226" y="6" width="30" height="40"/><rect x="260" y="18" width="36" height="28"/><rect x="300" y="10" width="28" height="36"/><rect x="332" y="26" width="34" height="20"/><rect x="370" y="14" width="30" height="32"/></g><rect y="42" width="420" height="4" fill="#ffc83d"/></svg>
+  <button class="btn" id="bNew" data-t="play"></button>
+  <button class="btn" id="bCont" data-t="cont"></button>
+  <button class="btn" id="bSet" data-t="sett"></button>
+ </div>
+ <div class="scr" id="s-char">
+  <h2 data-t="char"></h2>
+  <div data-t="shirt"></div><div class="row" id="swShirt"></div>
+  <div data-t="skin"></div><div class="row" id="swSkin"></div>
+  <button class="btn" id="bStart" data-t="start"></button>
+  <button class="btn" id="bCharBack" data-t="back"></button>
+ </div>
+ <div class="scr" id="s-set">
+  <h2 data-t="sett"></h2>
+  <div data-t="lang"></div>
+  <div class="row"><button class="btn" data-l="ar">العربية</button><button class="btn" data-l="en">English</button><button class="btn" data-l="fr">Français</button></div>
+  <div data-t="qual"></div>
+  <div class="row"><button class="btn" data-q="0" data-t="low"></button><button class="btn" data-q="1" data-t="med"></button><button class="btn" data-q="2" data-t="high"></button></div>
+  <button class="btn" id="bSnd"></button>
+  <button class="btn" id="bSetBack" data-t="back"></button>
+ </div>
+ <div class="scr" id="s-pause">
+  <h2>⏸</h2>
+  <button class="btn" id="pRes" data-t="resume"></button>
+  <button class="btn" id="pShop" data-t="shop"></button>
+  <button class="btn" id="pSave" data-t="save"></button>
+  <button class="btn" id="pSet" data-t="sett"></button>
+  <button class="btn" id="pQuit" data-t="quit"></button>
+ </div>
+ <div class="scr" id="s-shop">
+  <h2 data-t="shop"></h2><b id="shopMoney" style="color:#7CFC8A"></b>
+  <div id="shopList"></div>
+  <button class="btn" id="shopBack" data-t="back"></button>
+ </div>
+ <div class="scr" id="s-dlg">
+  <h2 id="dlgT"></h2><p class="d" id="dlgD"></p>
+  <div class="row"><button class="btn" id="dOk" data-t="accept"></button><button class="btn" id="dNo" data-t="later"></button></div>
+ </div>
+</div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body></html>
