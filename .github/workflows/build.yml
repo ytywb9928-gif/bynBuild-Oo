@@ -28,6 +28,10 @@ jobs:
           cp -r /tmp/keep/lib lib && cp /tmp/keep/pubspec.yaml pubspec.yaml
           cp -r android_overrides/res/. android/app/src/main/res/
           sed -i 's/android:label="[^"]*"/android:label="AHMED CITY"/' android/app/src/main/AndroidManifest.xml
+          sed -i -E 's/(com\.android\.application"? *(version)? *"?)[0-9]+\.[0-9]+\.[0-9]+/\18.3.0/' android/settings.gradle
+          sed -i -E 's#gradle-[0-9.]+-(all|bin)\.zip#gradle-8.4-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          grep -n "com.android.application" android/settings.gradle
+          cat android/gradle/wrapper/gradle-wrapper.properties
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
