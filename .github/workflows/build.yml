@@ -30,7 +30,8 @@ jobs:
           sed -i 's/android:label="[^"]*"/android:label="AHMED CITY"/' android/app/src/main/AndroidManifest.xml
           sed -i -E 's/(com\.android\.application"? *(version)? *"?)[0-9]+\.[0-9]+\.[0-9]+/\18.3.0/' android/settings.gradle
           sed -i -E 's#gradle-[0-9.]+-(all|bin)\.zip#gradle-8.4-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
-          grep -n "com.android.application" android/settings.gradle
+          grep -q 'version "8.3.0"' android/settings.gradle
+          grep -q "gradle-8.4-all.zip" android/gradle/wrapper/gradle-wrapper.properties
           cat android/gradle/wrapper/gradle-wrapper.properties
       - run: flutter pub get
       - run: flutter build apk --release
